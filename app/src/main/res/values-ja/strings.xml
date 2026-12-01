@@ -172,4 +172,18 @@
     <string name="cat_settings_auto_fetch_hint">オンにするとスキャンの後、ねこが自分で歌詞と情報を取ってくるにゃ</string>
     <string name="menu_select">選択</string>
     <string name="cat_menu_select">選ぶにゃ</string>
+    <string name="view_songs">曲</string>
+    <string name="view_folders">フォルダ</string>
+    <string name="up_folder">↑ 上へ</string>
+    <string name="folder_root">すべてのフォルダ</string>
+    <string name="folder_count">%1$d 曲</string>
+    <string name="folder_empty">このフォルダに曲がありません</string>
+    <string name="folder_playing">再生開始：%1$s</string>
+    <string name="cat_view_songs">うたにゃ</string>
+    <string name="cat_view_folders">すみかにゃ</string>
+    <string name="cat_up_folder">↑ うえへにゃ</string>
+    <string name="cat_folder_root">ぜんぶのすみかにゃ</string>
+    <string name="cat_folder_count">%1$d 曲にゃ</string>
+    <string name="cat_folder_empty">このすみかには歌がないにゃ</string>
+    <string name="cat_folder_playing">このすみかを運ぶにゃ：%1$s</string>
 </resources>

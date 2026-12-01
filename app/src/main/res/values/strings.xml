@@ -176,4 +176,18 @@
     <string name="cat_settings_auto_fetch_hint">打开以后每次扒拉完，猫猫自己上网补歌词和资料喵</string>
     <string name="menu_select">多选</string>
     <string name="cat_menu_select">挑着选喵</string>
+    <string name="view_songs">歌曲</string>
+    <string name="view_folders">文件夹</string>
+    <string name="up_folder">↑ 上一级</string>
+    <string name="folder_root">全部文件夹</string>
+    <string name="folder_count">%1$d 首</string>
+    <string name="folder_empty">这个文件夹里没有歌曲</string>
+    <string name="folder_playing">开始播放：%1$s</string>
+    <string name="cat_view_songs">歌歌喵</string>
+    <string name="cat_view_folders">窝窝喵</string>
+    <string name="cat_up_folder">↑ 回上面喵</string>
+    <string name="cat_folder_root">所有的窝喵</string>
+    <string name="cat_folder_count">%1$d 首喵</string>
+    <string name="cat_folder_empty">这个窝里没有歌喵</string>
+    <string name="cat_folder_playing">开始叼这窝的歌喵：%1$s</string>
 </resources>

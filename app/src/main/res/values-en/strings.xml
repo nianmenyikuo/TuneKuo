@@ -172,4 +172,18 @@
     <string name="cat_settings_auto_fetch_hint">When on, kitty fetches lyrics and info after every scan, nya</string>
     <string name="menu_select">Select</string>
     <string name="cat_menu_select">Pick some, nya</string>
+    <string name="view_songs">Songs</string>
+    <string name="view_folders">Folders</string>
+    <string name="up_folder">↑ Up one level</string>
+    <string name="folder_root">All folders</string>
+    <string name="folder_count">%1$d tracks</string>
+    <string name="folder_empty">No songs in this folder</string>
+    <string name="folder_playing">Playing: %1$s</string>
+    <string name="cat_view_songs">Songs, nya</string>
+    <string name="cat_view_folders">Dens, nya</string>
+    <string name="cat_up_folder">↑ Up, nya</string>
+    <string name="cat_folder_root">All the dens, nya</string>
+    <string name="cat_folder_count">%1$d songs, nya</string>
+    <string name="cat_folder_empty">No songs in this den, meow</string>
+    <string name="cat_folder_playing">Fetching this den, nya: %1$s</string>
 </resources>

@@ -20,8 +20,8 @@
             android:gravity="center_vertical"
             android:paddingStart="20dp"
             android:paddingEnd="10dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="4dp">
+            android:paddingTop="18dp"
+            android:paddingBottom="2dp">
 
             <TextView
                 android:id="@+id/tvHeader"
@@ -30,7 +30,7 @@
                 android:layout_weight="1"
                 android:text="@string/library_title"
                 android:textColor="@color/tk_on_surface"
-                android:textSize="22sp"
+                android:textSize="26sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -61,6 +61,83 @@
                 app:iconTint="@color/tk_on_surface_variant" />
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="10dp">
+
+            <TextView
+                android:id="@+id/btnViewSongs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_active"
+                android:foreground="?attr/selectableItemBackground"
+                android:paddingStart="22dp"
+                android:paddingEnd="22dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:text="@string/view_songs"
+                android:textColor="@color/tk_on_surface"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnViewFolders"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_pill_inactive"
+                android:foreground="?attr/selectableItemBackground"
+                android:paddingStart="22dp"
+                android:paddingEnd="22dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:text="@string/view_folders"
+                android:textColor="@color/tk_on_surface_variant"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/breadcrumbRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="10dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/btnUpFolder"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_inactive"
+                android:foreground="?attr/selectableItemBackground"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="7dp"
+                android:paddingBottom="7dp"
+                android:text="@string/up_folder"
+                android:textColor="@color/tk_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvBreadcrumb"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:textColor="@color/tk_dim"
+                android:textSize="13sp"
+                android:maxLines="1"
+                android:ellipsize="start" />
+        </LinearLayout>
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/searchBox"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
@@ -71,10 +148,10 @@
             android:layout_marginTop="10dp"
             android:hint="@string/search_hint"
             app:boxBackgroundColor="@color/tk_surface_highest"
-            app:boxCornerRadiusBottomEnd="24dp"
-            app:boxCornerRadiusBottomStart="24dp"
-            app:boxCornerRadiusTopEnd="24dp"
-            app:boxCornerRadiusTopStart="24dp"
+            app:boxCornerRadiusBottomEnd="28dp"
+            app:boxCornerRadiusBottomStart="28dp"
+            app:boxCornerRadiusTopEnd="28dp"
+            app:boxCornerRadiusTopStart="28dp"
             app:boxStrokeColor="@color/tk_outline"
             app:boxStrokeWidth="1dp"
             app:boxStrokeWidthFocused="2dp"
@@ -176,7 +253,7 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:paddingTop="6dp"
-                android:paddingBottom="10dp" />
+                android:paddingBottom="8dp" />
 
             <LinearLayout
                 android:id="@+id/scanBox"
@@ -207,12 +284,17 @@
         </FrameLayout>
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/miniBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="12dp"
             app:cardBackgroundColor="@color/tk_surface_container"
             app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:contentPadding="14dp"
+            app:rippleColor="@color/tk_ripple"
             app:strokeWidth="0dp">
 
             <LinearLayout
@@ -224,12 +306,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="6dp">
 
                     <com.google.android.material.imageview.ShapeableImageView
                         android:id="@+id/ivNowCover"
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
                         android:scaleType="centerCrop"
                         android:contentDescription="@string/not_playing"
                         android:src="@drawable/ic_default_cover"
@@ -239,7 +325,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginStart="14dp"
+                        android:layout_marginStart="12dp"
                         android:orientation="vertical">
 
                         <TextView
@@ -248,7 +334,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/not_playing"
                             android:textColor="@color/tk_on_surface"
-                            android:textSize="16sp"
+                            android:textSize="15sp"
                             android:textStyle="bold"
                             android:maxLines="1"
                             android:ellipsize="end" />
@@ -260,7 +346,7 @@
                             android:layout_marginTop="2dp"
                             android:text=""
                             android:textColor="@color/tk_on_surface_variant"
-                            android:textSize="12sp"
+                            android:textSize="11sp"
                             android:maxLines="1"
                             android:ellipsize="end" />
                     </LinearLayout>
@@ -282,87 +368,29 @@
                         android:contentDescription="@string/no_lyrics"
                         app:icon="@drawable/ic_expand"
                         app:iconTint="@color/tk_on_surface_variant" />
-                </LinearLayout>
 
-                <SeekBar
-                    android:id="@+id/seekBar"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvTime"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="0:00"
-                        android:textColor="@color/tk_on_surface_variant"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:id="@+id/tvMode"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/mode_repeat_list"
-                        android:textColor="@color/tk_on_surface_variant"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center"
-                    android:layout_marginTop="2dp">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPrev"
-                        style="@style/Widget.Material3.Button.IconButton"
+                    <ImageView
+                        android:id="@+id/btnMiniPlay"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:contentDescription="@string/notif_prev"
-                        app:icon="@drawable/ic_prev"
-                        app:iconTint="@color/tk_on_surface" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPlay"
-                        style="@style/Widget.Material3.Button.IconButton.Filled"
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
-                        android:layout_marginStart="28dp"
-                        android:layout_marginEnd="28dp"
+                        android:background="@drawable/bg_circle_primary"
                         android:contentDescription="@string/notif_play_pause"
-                        app:cornerRadius="32dp"
-                        app:icon="@drawable/ic_play"
-                        app:iconSize="30dp"
-                        app:iconTint="@color/tk_on_primary" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnNext"
-                        style="@style/Widget.Material3.Button.IconButton"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:contentDescription="@string/notif_next"
-                        app:icon="@drawable/ic_next"
-                        app:iconTint="@color/tk_on_surface" />
+                        android:padding="13dp"
+                        android:src="@drawable/ic_play" />
                 </LinearLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnMode"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:text="@string/mode_repeat_list"
-                    android:textColor="@color/tk_primary" />
+                <ProgressBar
+                    android:id="@+id/progressBarMini"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="14dp"
+                    android:layout_marginBottom="8dp"
+                    android:max="1000"
+                    android:progress="0"
+                    android:progressTint="@color/tk_primary"
+                    android:progressBackgroundTint="@color/tk_outline_variant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
@@ -519,6 +547,7 @@
                 android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
+
     <LinearLayout
         android:id="@+id/pageNow"
         android:layout_width="match_parent"
@@ -590,19 +619,52 @@
             <com.personal.tunebox.WaveformView
                 android:id="@+id/waveform"
                 android:layout_width="match_parent"
-                android:layout_height="190dp"
+                android:layout_height="170dp"
                 android:layout_marginStart="24dp"
                 android:layout_marginEnd="24dp"
-                android:layout_marginTop="28dp" />
+                android:layout_marginTop="24dp" />
 
             <TextView
                 android:id="@+id/tvBigTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="12dp"
                 android:text="0:00"
                 android:textColor="@color/tk_on_surface_variant"
                 android:textSize="12sp" />
+
+            <SeekBar
+                android:id="@+id/seekBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="10dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="26dp"
+                android:paddingEnd="26dp">
+
+                <TextView
+                    android:id="@+id/tvTime"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="0:00"
+                    android:textColor="@color/tk_on_surface_variant"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvMode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mode_repeat_list"
+                    android:textColor="@color/tk_on_surface_variant"
+                    android:textSize="11sp" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -614,30 +676,28 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnNowPrev"
                 style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:contentDescription="@string/notif_prev"
                 app:icon="@drawable/ic_prev"
                 app:iconTint="@color/tk_on_surface" />
 
-            <com.google.android.material.button.MaterialButton
+            <ImageView
                 android:id="@+id/btnNowPlay"
-                style="@style/Widget.Material3.Button.IconButton.Filled"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
                 android:layout_marginStart="28dp"
                 android:layout_marginEnd="28dp"
+                android:background="@drawable/bg_circle_primary"
                 android:contentDescription="@string/notif_play_pause"
-                app:cornerRadius="32dp"
-                app:icon="@drawable/ic_play"
-                app:iconSize="30dp"
-                app:iconTint="@color/tk_on_primary" />
+                android:padding="21dp"
+                android:src="@drawable/ic_play" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnNowNext"
                 style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:contentDescription="@string/notif_next"
                 app:icon="@drawable/ic_next"
                 app:iconTint="@color/tk_on_surface" />

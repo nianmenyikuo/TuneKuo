@@ -42,16 +42,16 @@ except Exception:
     swallow("ui")
     HAS_PIL = False
 
-BG = "#14141E"
-PANEL = "#191925"
-CARD = "#1E1E2B"
-CARD_HI = "#2C4A5F"
-LINE = "#2A2A3A"
-FG = "#FFFFFF"
-FG_DIM = "#A9A9BE"
-ACCENT = "#60CDFF"
-ACCENT_D = "#1E6E96"
-ON_ACCENT = "#002A3D"
+BG = "#0C0D12"
+PANEL = "#12141A"
+CARD = "#191C24"
+CARD_HI = "#2B2650"
+LINE = "#262A34"
+FG = "#F5F6FA"
+FG_DIM = "#9BA1B0"
+ACCENT = "#8B7CFF"
+ACCENT_D = "#5E52C7"
+ON_ACCENT = "#120B33"
 GREEN = "#6CCB5F"
 
 SCAN_MIN_S = 1.6
@@ -176,6 +176,8 @@ class TuneKuoUI:
         self.gen = 0
         self._scan_taps = 0
         self._scan_tap_at = 0.0
+        self._view_mode = "songs"
+        self.folder_dir: Optional[str] = None
 
         self.player = Player(on_event=self._vlc_event)
         self.loader = MetaLoader(on_loaded=self._meta_loaded)
@@ -283,6 +285,15 @@ class TuneKuoUI:
         self.btn_add_folder.pack(side="left", padx=3)
         self.btn_scan = self._btn(top, tr("tool.scan_library"), self.on_scan_tap)
         self.btn_scan.pack(side="left", padx=3)
+        self.btn_view_songs = self._btn(top, tr("tool.view_songs"), lambda: self.set_view("songs"),
+                                        font_size=10, padx=14)
+        self.btn_view_songs.pack(side="left", padx=(16, 3))
+        self.btn_view_folders = self._btn(top, tr("tool.view_folders"), lambda: self.set_view("folders"),
+                                          font_size=10, padx=14)
+        self.btn_view_folders.pack(side="left", padx=3)
+        self._tip(self.btn_view_songs, "tip.view_songs")
+        self._tip(self.btn_view_folders, "tip.view_folders")
+        self._style_view_tabs()
 
         right_box = tk.Frame(top, bg=BG)
         right_box.pack(side="right")
@@ -557,6 +568,8 @@ class TuneKuoUI:
         self.btn_add_files.config(text=tr("tool.add_files"))
         self.btn_add_folder.config(text=tr("tool.add_folder"))
         self.btn_scan.config(text=tr("tool.scan_library"))
+        self.btn_view_songs.config(text=tr("tool.view_songs"))
+        self.btn_view_folders.config(text=tr("tool.view_folders"))
         self.btn_settings.config(text=tr("tool.settings"))
         for col, key, _w, _a in self._tree_cols:
             self.tree.heading(col, text=tr(key))
@@ -877,27 +890,132 @@ class TuneKuoUI:
 
     def apply_filter(self) -> None:
         q = self._query()
-        tracks = self.player.tracks
         self.tree.delete(*self.tree.get_children())
         self.view = []
-        for i, t in enumerate(tracks):
-            if q and q not in f"{t.display_title} {t.artist} {t.album}".lower():
-                continue
-            self.view.append(i)
-            tags = ("playing",) if i == self.player.index else ()
-            self.tree.insert("", "end", iid=str(i), tags=tags,
-                             values=(t.display_title, self._artist(t), t.album, fmt_time(t.duration)))
+        if self._view_mode == "folders" and not q:
+            self._fill_folders()
+        else:
+            tracks = self.player.tracks
+            for i, t in enumerate(tracks):
+                if q and q not in f"{t.display_title} {t.artist} {t.album}".lower():
+                    continue
+                self.view.append(i)
+                tags = ("playing",) if i == self.player.index else ()
+                self.tree.insert("", "end", iid=str(i), tags=tags,
+                                 values=(t.display_title, self._artist(t), t.album, fmt_time(t.duration)))
         self._update_count()
         self._highlight_current()
 
+    def _fill_folders(self) -> None:
+        if self.folder_dir:
+            self.tree.insert("", "end", iid="up", values=(tr("tool.up_folder"), ""))
+        prefix = self.folder_dir.rstrip("/\\") + "/" if self.folder_dir else None
+        dirs = {}
+        files = []
+        for i, t in enumerate(self.player.tracks):
+            p = t.path.replace("\\", "/")
+            if prefix:
+                if not p.startswith(prefix):
+                    continue
+                rel = p[len(prefix):]
+            else:
+                rel = self._rel_path(p)
+            if "/" in rel:
+                first = rel.split("/", 1)[0]
+                if first:
+                    d = dirs.setdefault(first, [0, None])
+                    d[0] += 1
+                    if d[1] is None:
+                        d[1] = t.path
+            else:
+                files.append((i, t))
+        for name in sorted(dirs):
+            cnt, sample = dirs[name]
+            self.tree.insert("", "end", iid=f"d:{sample}",
+                             values=(name, tr("folder.count", n=cnt)), tags=("folder",))
+        for i, t in sorted(files, key=lambda x: (x[1].display_title or "").lower()):
+            tags = ("playing",) if i == self.player.index else ()
+            self.tree.insert("", "end", iid=f"s:{i}", tags=tags,
+                             values=(t.display_title, fmt_time(t.duration)))
+
+    def _rel_path(self, p: str) -> str:
+        parts = [x for x in p.split("/") if x]
+        if len(parts) >= 3 and (parts[0] in ("home", "storage", "media", "mnt")
+                                or parts[1] in ("Users", "users")):
+            parts = parts[2:]
+        return "/".join(parts)
+
+    def set_view(self, mode: str) -> None:
+        if self._view_mode == mode:
+            return
+        self._view_mode = mode
+        if mode == "folders":
+            self.folder_dir = None
+        self._style_view_tabs()
+        self._apply_tree_columns(mode)
+        self.apply_filter()
+
+    def _style_view_tabs(self) -> None:
+        for btn, mode in ((self.btn_view_songs, "songs"), (self.btn_view_folders, "folders")):
+            if self._view_mode == mode:
+                btn.config(bg=ACCENT_D, fg="#FFFFFF")
+            else:
+                btn.config(bg=CARD, fg=FG_DIM)
+
+    def _apply_tree_columns(self, mode: str) -> None:
+        if mode == "folders":
+            cols = (("name", "col.name", 420, "w"), ("count", "col.count", 90, "e"))
+        else:
+            cols = self._tree_cols
+        self.tree["columns"] = tuple(c for c, _k, _w, _a in cols)
+        for c, key, w, anchor in cols:
+            self.tree.heading(c, text=tr(key))
+            self.tree.column(c, width=w, anchor=anchor, stretch=(c in ("title", "name")))
+
+    def folder_up(self) -> None:
+        if not self.folder_dir:
+            return
+        parent = os.path.dirname(self.folder_dir.rstrip("/\\"))
+        if parent and parent not in ("/", "\\") and not parent.endswith(":"):
+            self.folder_dir = parent
+        else:
+            self.folder_dir = None
+        self.apply_filter()
+
+    def play_folder_recursive(self, sample: str) -> None:
+        d = os.path.dirname(sample)
+        prefix = d.rstrip("/\\") + "/"
+        tracks = [t for t in self.player.tracks
+                  if t.path.replace("\\", "/").startswith(prefix)]
+        tracks.sort(key=lambda t: (t.display_title or "").lower())
+        if not tracks:
+            self.set_status(tr("folder.empty"))
+            return
+        self.player.set_playlist(tracks, 0, autoplay=True)
+        self._idx_by_id = {id(t): i for i, t in enumerate(self.player.tracks)}
+        self.folder_dir = None
+        self.set_view("songs")
+        self.set_status(tr("folder.playing", name=os.path.basename(d)))
+        self.save_state()
+
     def _update_count(self) -> None:
         total = len(self.player.tracks)
+        if self._view_mode == "folders" and not self._query():
+            name = os.path.basename(self.folder_dir.rstrip("/\\")) if self.folder_dir else tr("folder.root")
+            self.lb_count.config(text=name)
+            return
         if self._query():
             self.lb_count.config(text=tr("count.filtered", n=len(getattr(self, "view", [])), total=total))
         else:
             self.lb_count.config(text=tr("count.all", n=total))
 
     def _highlight_current(self) -> None:
+        if self._view_mode == "folders" and not self._query():
+            iid = f"s:{self.player.index}" if 0 <= self.player.index < len(self.player.tracks) else ""
+            if self.tree.exists(iid):
+                self.tree.selection_set(iid)
+                self.tree.see(iid)
+            return
         for iid in self.tree.get_children():
             self.tree.item(iid, tags=("playing",) if iid == str(self.player.index) else ())
         iid = str(self.player.index)
@@ -909,23 +1027,47 @@ class TuneKuoUI:
         sel = self.tree.selection()
         if not sel:
             return
+        iid = sel[0]
+        if iid == "up":
+            self.folder_up()
+            return
+        if iid.startswith("d:"):
+            self.folder_dir = os.path.dirname(iid[2:])
+            self.apply_filter()
+            return
         try:
-            idx = int(sel[0])
+            idx = int(iid[2:]) if iid.startswith("s:") else int(iid)
         except ValueError:
             return
         self.player.play_index(idx)
 
     def on_row_menu(self, event) -> None:
         row = self.tree.identify_row(event.y)
-        if not row:
+        if not row or row == "up":
             return
         if row not in self.tree.selection():
             self.tree.selection_set(row)
-        m = self._row_menu(int(row))
+        if row.startswith("d:"):
+            m = self._folder_menu(row[2:])
+        else:
+            try:
+                idx = int(row[2:]) if row.startswith("s:") else int(row)
+            except ValueError:
+                return
+            m = self._row_menu(idx)
         try:
             m.tk_popup(event.x_root, event.y_root)
         finally:
             m.grab_release()
+
+    def _folder_menu(self, sample: str) -> tk.Menu:
+        m = tk.Menu(self.root, tearoff=0, bg=CARD, fg=FG, activebackground=ACCENT_D,
+                    activeforeground="#FFFFFF", bd=0)
+        m.add_command(label=tr("menu.play_folder"),
+                      command=lambda: self.play_folder_recursive(sample))
+        m.add_command(label=tr("menu.copy_path"),
+                      command=lambda: self.copy_text(os.path.dirname(sample)))
+        return m
 
     def _row_menu(self, idx: int) -> tk.Menu:
         m = tk.Menu(self.root, tearoff=0, bg=CARD, fg=FG, activebackground=ACCENT_D,
@@ -1591,6 +1733,7 @@ class TuneKuoUI:
                 "mode": self.player.mode,
                 "position": self.player.get_time(),
                 "lang": current_language(),
+                "view_mode": self._view_mode,
             })
             with open(STATE_FILE, "w", encoding="utf-8") as fp:
                 json.dump(data, fp, ensure_ascii=False)
@@ -1621,6 +1764,11 @@ class TuneKuoUI:
             for i, t in enumerate(tracks):
                 self.loader.submit(self.gen, i, t)
             self.refresh_list()
+        vm = data.get("view_mode")
+        if vm in ("songs", "folders"):
+            self._view_mode = vm
+            self._style_view_tabs()
+            self._apply_tree_columns(vm)
         mode = int(data.get("mode", PlayMode.REPEAT_LIST))
         if mode in PlayMode.ORDER:
             self.player.set_mode(mode)

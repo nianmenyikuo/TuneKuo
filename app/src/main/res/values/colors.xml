@@ -1,43 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="tk_primary">#60CDFF</color>
-    <color name="tk_on_primary">#00344A</color>
-    <color name="tk_primary_container">#12384C</color>
-    <color name="tk_on_primary_container">#C6E9FF</color>
-    <color name="tk_scan_scrim">#F5101018</color>
+    <color name="tk_primary">#8B7CFF</color>
+    <color name="tk_on_primary">#120B33</color>
+    <color name="tk_primary_container">#2B2650</color>
+    <color name="tk_on_primary_container">#DCD6FF</color>
+    <color name="tk_scan_scrim">#F50C0D12</color>
 
-    <color name="tk_secondary">#9BC9DE</color>
-    <color name="tk_on_secondary">#0A2532</color>
-    <color name="tk_secondary_container">#1B3140</color>
-    <color name="tk_on_secondary_container">#D3E9F5</color>
+    <color name="tk_secondary">#A9A3F0</color>
+    <color name="tk_on_secondary">#17123B</color>
+    <color name="tk_secondary_container">#232046</color>
+    <color name="tk_on_secondary_container">#E4E1FF</color>
 
-    <color name="tk_tertiary">#86DCCB</color>
-    <color name="tk_on_tertiary">#00382F</color>
-    <color name="tk_tertiary_container">#123F38</color>
-    <color name="tk_on_tertiary_container">#A6F2E3</color>
+    <color name="tk_tertiary">#5FD4C0</color>
+    <color name="tk_on_tertiary">#003830</color>
+    <color name="tk_tertiary_container">#0F3E38</color>
+    <color name="tk_on_tertiary_container">#B8F5E8</color>
 
     <color name="tk_error">#FFB4AB</color>
     <color name="tk_on_error">#690005</color>
     <color name="tk_error_container">#93000A</color>
     <color name="tk_on_error_container">#FFDAD6</color>
 
-    <color name="tk_surface">#101018</color>
-    <color name="tk_on_surface">#FFFFFF</color>
-    <color name="tk_surface_variant">#1E1E2B</color>
-    <color name="tk_on_surface_variant">#9AA6B4</color>
-    <color name="tk_surface_lowest">#0B0B12</color>
-    <color name="tk_surface_low">#14141E</color>
-    <color name="tk_surface_container">#191925</color>
-    <color name="tk_surface_high">#1E1E2B</color>
-    <color name="tk_surface_highest">#242432</color>
+    <color name="tk_surface">#0C0D12</color>
+    <color name="tk_on_surface">#F5F6FA</color>
+    <color name="tk_surface_variant">#1A1D26</color>
+    <color name="tk_on_surface_variant">#9BA1B0</color>
+    <color name="tk_surface_lowest">#08090D</color>
+    <color name="tk_surface_low">#101218</color>
+    <color name="tk_surface_container">#14161D</color>
+    <color name="tk_surface_high">#191C24</color>
+    <color name="tk_surface_highest">#1F222C</color>
 
-    <color name="tk_outline">#2C4A5F</color>
-    <color name="tk_outline_variant">#2A2A3A</color>
-    <color name="tk_dim">#6C7A8C</color>
-    <color name="tk_ripple">#33FFFFFF</color>
+    <color name="tk_outline">#3E4353</color>
+    <color name="tk_outline_variant">#262A34</color>
+    <color name="tk_dim">#6B7180</color>
+    <color name="tk_ripple">#26FFFFFF</color>
 
-    <color name="tk_now_bg">#222222</color>
-    <color name="tk_wave_dim">#B0B0B0</color>
+    <color name="tk_now_bg">#12141A</color>
+    <color name="tk_wave_dim">#565B6B</color>
     <color name="tk_wave_on">#FFFFFF</color>
-    <color name="tk_wave_pos">#00A8FF</color>
+    <color name="tk_wave_pos">#8B7CFF</color>
+
+    <color name="tk_grad_a">#8B7CFF</color>
+    <color name="tk_grad_b">#5B8CFF</color>
+    <color name="tk_playing_bg">#2B2650</color>
+    <color name="tk_pill_active_stroke">#8B7CFF</color>
 </resources>

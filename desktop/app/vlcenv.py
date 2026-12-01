@@ -67,6 +67,14 @@ def posix_setup() -> Optional[str]:
             os.environ.setdefault("VLC_PLUGIN_PATH", plug)
         _lib_path = lib
         return lib
+    import ctypes.util
+    syslib = ctypes.util.find_library("vlc")
+    if syslib:
+        os.environ.setdefault(LIB_ENV, syslib)
+    plug = "/usr/lib/vlc/plugins"
+    if os.path.isdir(plug):
+        os.environ.setdefault("VLC_PLUGIN_PATH", plug)
+        os.environ.setdefault(MOD_ENV, plug)
     return None
 
 def setup() -> Optional[str]:

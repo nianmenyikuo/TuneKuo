@@ -5,12 +5,12 @@
     android:layout_height="wrap_content"
     android:layout_marginStart="14dp"
     android:layout_marginEnd="14dp"
-    android:layout_marginTop="4dp"
-    android:layout_marginBottom="4dp"
+    android:layout_marginTop="3dp"
+    android:layout_marginBottom="3dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="@color/tk_surface_high"
-    app:cardCornerRadius="16dp"
+    app:cardBackgroundColor="@color/tk_surface_container"
+    app:cardCornerRadius="18dp"
     app:cardElevation="0dp"
     app:rippleColor="@color/tk_ripple"
     app:strokeColor="@android:color/transparent"
@@ -21,10 +21,10 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp">
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="13dp"
+        android:paddingBottom="13dp">
 
         <ImageView
             android:id="@+id/ivCheck"

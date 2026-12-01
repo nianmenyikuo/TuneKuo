@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.graphics.Typeface
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.provider.MediaStore
@@ -20,6 +21,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.widget.EditText
+import android.widget.ProgressBar
 import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
@@ -55,6 +57,12 @@ class MainActivity : AppCompatActivity() {
 
     private var pendingDeletes: List<Song> = emptyList()
 
+    private var viewFolders = false
+    private var currentDir: File? = null
+    private lateinit var folderAdapter: FolderAdapter
+    private val folderEntries = ArrayList<FolderAdapter.Entry>()
+    private val dirSongs = ArrayList<Song>()
+
     private val deleteLauncher =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
             val list = pendingDeletes
@@ -75,9 +83,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvMode: TextView
     private lateinit var tvCount: TextView
     private lateinit var seekBar: SeekBar
-    private lateinit var btnPlay: MaterialButton
-    private lateinit var btnMode: TextView
+    private lateinit var btnMiniPlay: ImageView
+    private lateinit var progressBarMini: ProgressBar
     private lateinit var ivNowCover: ImageView
+    private lateinit var tvBreadcrumb: TextView
     private var loadedFor: String? = null
 
     private lateinit var selBar: View
@@ -90,7 +99,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvBigTitle: TextView
     private lateinit var tvBigArtist: TextView
     private lateinit var tvBigTime: TextView
-    private lateinit var btnNowPlay: MaterialButton
+    private lateinit var btnNowPlay: ImageView
     private lateinit var btnNowMode: MaterialButton
     private var showingNow = false
     private var peaksFor: String? = null
@@ -135,14 +144,18 @@ class MainActivity : AppCompatActivity() {
                 if (dur > 0) {
                     seekBar.max = dur.toInt()
                     seekBar.progress = e.position.toInt()
+                    progressBarMini.max = 1000
+                    progressBarMini.progress = ((e.position * 1000L) / dur).toInt().coerceIn(0, 1000)
                     tvTime.text = format(e.position) + " / " + format(dur)
+                } else {
+                    progressBarMini.progress = 0
                 }
                 tvNowTitle.text = e.current!!.title
                 tvNowInfo.text = e.current!!.artist + " · " + e.current!!.album
                 tvBigTitle.text = e.current!!.title
                 tvBigArtist.text = e.current!!.artist + " · " + e.current!!.album
-                btnPlay.setIconResource(if (e.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
-                btnNowPlay.setIconResource(if (e.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
+                btnMiniPlay.setImageResource(if (e.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
+                btnNowPlay.setImageResource(if (e.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
                 if (dur > 0) {
                     waveform.setProgress(e.position.toFloat() / dur.toFloat())
                     tvBigTime.text = format(e.position) + " / " + format(dur)
@@ -153,11 +166,12 @@ class MainActivity : AppCompatActivity() {
                     PlayMode.REPEAT_ONE -> gs(R.string.mode_repeat_one)
                     else -> gs(R.string.mode_shuffle)
                 }
-                btnMode.text = modeText
                 tvMode.text = modeText
                 btnNowMode.text = modeText
                 if (adapter.playingPath != e.current!!.path)
                     adapter.playingPath = e.current!!.path
+                if (folderAdapter.playingPath != e.current!!.path)
+                    folderAdapter.playingPath = e.current!!.path
                 val cur = e.current!!
                 if (cur.path != loadedFor) {
                     loadedFor = cur.path
@@ -166,6 +180,7 @@ class MainActivity : AppCompatActivity() {
                 if (peaksFor != cur.path && WaveformPeaks.cached(cur.path) == null) loadPeaks(cur)
             } else {
                 if (adapter.playingPath != null) adapter.playingPath = null
+                if (folderAdapter.playingPath != null) folderAdapter.playingPath = null
                 waveform.setProgress(0f)
             }
             handler.postDelayed(this, 500)
@@ -208,9 +223,10 @@ class MainActivity : AppCompatActivity() {
         scanAnim = findViewById(R.id.scanAnim)
         tvScanTip = findViewById(R.id.tvScanTip)
         seekBar = findViewById(R.id.seekBar)
-        btnPlay = findViewById(R.id.btnPlay)
-        btnMode = findViewById(R.id.btnMode)
+        btnMiniPlay = findViewById(R.id.btnMiniPlay)
+        progressBarMini = findViewById(R.id.progressBarMini)
         ivNowCover = findViewById(R.id.ivNowCover)
+        tvBreadcrumb = findViewById(R.id.tvBreadcrumb)
 
         selBar = findViewById(R.id.selBar)
         tvSelCount = findViewById(R.id.tvSelCount)
@@ -278,6 +294,21 @@ class MainActivity : AppCompatActivity() {
             }
         })
         rv.adapter = adapter
+        folderAdapter = FolderAdapter(
+            folderEntries,
+            { e -> folderDown(e) },
+            { e -> playFolderRecursive(e) },
+            { song ->
+                if (adapter.selecting) {
+                    adapter.toggle(song.path)
+                    syncSelection()
+                } else {
+                    val pos = dirSongs.indexOfFirst { it.path == song.path }
+                    if (pos >= 0) playFolderQueue(pos)
+                }
+            },
+            { song, anchor -> showSongMenu(song, anchor) }
+        )
 
         val etSearch = findViewById<EditText>(R.id.etSearch)
         etSearch.addTextChangedListener(object : TextWatcher {
@@ -286,13 +317,11 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) { applyFilter() }
         })
 
-        findViewById<View>(R.id.btnPrev).setOnClickListener { PlaybackService.engine?.prev() }
-        findViewById<View>(R.id.btnNext).setOnClickListener { PlaybackService.engine?.next() }
-        btnPlay.setOnClickListener { PlaybackService.engine?.playPause() }
-        btnMode.setOnClickListener {
-            val e = PlaybackService.engine ?: return@setOnClickListener
-            e.cycleMode()
-        }
+        btnMiniPlay.setOnClickListener { PlaybackService.engine?.playPause() }
+        findViewById<View>(R.id.btnViewSongs).setOnClickListener { switchView(false) }
+        findViewById<View>(R.id.btnViewFolders).setOnClickListener { switchView(true) }
+        findViewById<View>(R.id.btnUpFolder).setOnClickListener { folderUp() }
+        styleViewPills()
 
         var seeking = false
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -459,6 +488,7 @@ class MainActivity : AppCompatActivity() {
     override fun onBackPressed() {
         if (showingNow) hideNow()
         else if (showingSettings) slideToMain(true)
+        else if (viewFolders && currentDir != null) folderUp()
         else super.onBackPressed()
     }
 
@@ -500,10 +530,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnNow).contentDescription = Cat.s(this, R.string.now_title)
         findViewById<View>(R.id.btnLyrics).contentDescription = Cat.s(this, R.string.no_lyrics)
         findViewById<TextView>(R.id.tvMode).text = Cat.s(this, R.string.mode_repeat_list)
-        findViewById<View>(R.id.btnPrev).contentDescription = Cat.s(this, R.string.notif_prev)
-        findViewById<View>(R.id.btnPlay).contentDescription = Cat.s(this, R.string.notif_play_pause)
-        findViewById<View>(R.id.btnNext).contentDescription = Cat.s(this, R.string.notif_next)
-        findViewById<TextView>(R.id.btnMode).text = Cat.s(this, R.string.mode_repeat_list)
+        findViewById<View>(R.id.btnMiniPlay).contentDescription = Cat.s(this, R.string.notif_play_pause)
         findViewById<TextView>(R.id.btnBack).text = Cat.s(this, R.string.back)
         findViewById<TextView>(R.id.btnFeedback).text = Cat.s(this, R.string.settings_feedback)
         findViewById<TextView>(R.id.btnNowBack).text = Cat.s(this, R.string.back)
@@ -519,6 +546,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.btnSelDelete).text = Cat.s(this, R.string.sel_delete)
         findViewById<TextView>(R.id.tvAutoFetch).text = Cat.s(this, R.string.settings_auto_fetch)
         findViewById<TextView>(R.id.tvAutoFetchHint).text = Cat.s(this, R.string.settings_auto_fetch_hint)
+        findViewById<TextView>(R.id.btnViewSongs).text = Cat.s(this, R.string.view_songs)
+        findViewById<TextView>(R.id.btnViewFolders).text = Cat.s(this, R.string.view_folders)
+        findViewById<TextView>(R.id.btnUpFolder).text = Cat.s(this, R.string.up_folder)
     }
 
     private fun rescan() {
@@ -569,16 +599,31 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyFilter() {
+        val rv = findViewById<RecyclerView>(R.id.rvSongs)
         val q = (findViewById<EditText>(R.id.etSearch).text ?: "").toString().trim()
-        display.clear()
-        if (q.isEmpty()) display.addAll(songs)
-        else display.addAll(songs.filter {
-            it.title.contains(q, true) || it.artist.contains(q, true) ||
-            it.album.contains(q, true)
-        })
-        adapter.notifyDataSetChanged()
-        tvCount.text = if (q.isEmpty()) gs(R.string.count_all, songs.size)
-                       else gs(R.string.count_filtered, display.size, songs.size)
+        val useFolders = viewFolders && q.isEmpty()
+        if (useFolders) {
+            buildFolderEntries()
+            if (rv.adapter !== folderAdapter) rv.adapter = folderAdapter
+            folderAdapter.notifyDataSetChanged()
+            tvBreadcrumb.text = currentDir?.name ?: gs(R.string.folder_root)
+            findViewById<View>(R.id.breadcrumbRow).visibility = View.VISIBLE
+            findViewById<View>(R.id.btnUpFolder).visibility =
+                if (currentDir != null) View.VISIBLE else View.GONE
+            tvCount.text = gs(R.string.count_all, songs.size)
+        } else {
+            display.clear()
+            if (q.isEmpty()) display.addAll(songs)
+            else display.addAll(songs.filter {
+                it.title.contains(q, true) || it.artist.contains(q, true) ||
+                it.album.contains(q, true)
+            })
+            if (rv.adapter !== adapter) rv.adapter = adapter
+            adapter.notifyDataSetChanged()
+            findViewById<View>(R.id.breadcrumbRow).visibility = View.GONE
+            tvCount.text = if (q.isEmpty()) gs(R.string.count_all, songs.size)
+                           else gs(R.string.count_filtered, display.size, songs.size)
+        }
     }
 
     override fun onResume() {
@@ -651,6 +696,115 @@ class MainActivity : AppCompatActivity() {
         go()
     }
 
+    private fun playFolderQueue(pos: Int) {
+        PlaybackService.start(this)
+        fun go() {
+            val e = PlaybackService.engine
+            if (e != null) e.setQueue(dirSongs, pos) else handler.postDelayed({ go() }, 100)
+        }
+        go()
+    }
+
+    private fun playFolderRecursive(f: FolderAdapter.Entry.Folder) {
+        val dir = File(f.samplePath).parentFile ?: return
+        val list = songs
+            .filter { it.path.replace('\\', '/').startsWith(dir.absolutePath.trimEnd('/') + "/") }
+            .sortedBy { it.title.lowercase() }
+        if (list.isEmpty()) {
+            toast(R.string.folder_empty)
+            return
+        }
+        Toast.makeText(this, gs(R.string.folder_playing, dir.name), Toast.LENGTH_SHORT).show()
+        PlaybackService.start(this)
+        fun go() {
+            val e = PlaybackService.engine
+            if (e != null) e.setQueue(list, 0) else handler.postDelayed({ go() }, 100)
+        }
+        go()
+    }
+
+    private fun switchView(toFolders: Boolean) {
+        if (viewFolders == toFolders) return
+        viewFolders = toFolders
+        if (toFolders) currentDir = null
+        styleViewPills()
+        applyFilter()
+    }
+
+    private fun styleViewPills() {
+        val vSongs = findViewById<TextView>(R.id.btnViewSongs)
+        val vFolders = findViewById<TextView>(R.id.btnViewFolders)
+        val active = ContextCompat.getDrawable(this, R.drawable.bg_pill_active)
+        val inactive = ContextCompat.getDrawable(this, R.drawable.bg_pill_inactive)
+        if (viewFolders) {
+            vFolders.background = active
+            vFolders.setTextColor(0xFFF5F6FA.toInt())
+            vSongs.background = inactive
+            vSongs.setTextColor(0xFF9BA1B0.toInt())
+            vSongs.setTypeface(null, Typeface.NORMAL)
+        } else {
+            vSongs.background = active
+            vSongs.setTextColor(0xFFF5F6FA.toInt())
+            vFolders.background = inactive
+            vFolders.setTextColor(0xFF9BA1B0.toInt())
+            vFolders.setTypeface(null, Typeface.NORMAL)
+        }
+    }
+
+    private fun folderDown(e: FolderAdapter.Entry.Folder) {
+        currentDir = File(e.samplePath).parentFile ?: return
+        applyFilter()
+    }
+
+    private fun folderUp() {
+        val d = currentDir ?: return
+        val p = d.parentFile
+        currentDir = if (p == null || p.absolutePath == "/" || p.absolutePath == "/storage"
+            || p.absolutePath == "/storage/emulated") null else p
+        applyFilter()
+    }
+
+    private fun relPath(path: String): String {
+        val p = path.replace('\\', '/').trimStart('/')
+        return when {
+            p.startsWith("storage/emulated/0/") -> p.removePrefix("storage/emulated/0/")
+            p.startsWith("sdcard/") -> p.removePrefix("sdcard/")
+            p.startsWith("storage/") -> p.removePrefix("storage/")
+            else -> p
+        }
+    }
+
+    private fun buildFolderEntries() {
+        folderEntries.clear()
+        dirSongs.clear()
+        val dirPrefix = currentDir?.absolutePath?.trimEnd('/')?.plus("/")
+        val subDirs = LinkedHashMap<String, Pair<Int, String>>()
+        for (s in songs) {
+            val rel: String
+            if (dirPrefix != null) {
+                val norm = s.path.replace('\\', '/')
+                if (!norm.startsWith(dirPrefix)) continue
+                rel = norm.substring(dirPrefix.length)
+            } else {
+                rel = relPath(s.path)
+            }
+            if (rel.isEmpty()) continue
+            val first = rel.substringBefore('/')
+            if (first != rel && first.isNotEmpty()) {
+                val cur = subDirs[first]
+                subDirs[first] = Pair((cur?.first ?: 0) + 1, cur?.second ?: s.path)
+            } else {
+                dirSongs.add(s)
+            }
+        }
+        for (name in subDirs.keys.sorted()) {
+            val (cnt, sample) = subDirs[name]!!
+            folderEntries.add(FolderAdapter.Entry.Folder(name, cnt, sample))
+        }
+        dirSongs.sortBy { it.title.lowercase() }
+        folderEntries.addAll(dirSongs.map { FolderAdapter.Entry.Track(it) })
+    }
+
     private fun format(ms: Long): String {
         val s = ms / 1000
         return "%d:%02d".format(s / 60, s % 60)
@@ -671,6 +825,10 @@ class MainActivity : AppCompatActivity() {
                 3 -> copyText(song.title)
                 4 -> copyText(song.path)
                 6 -> {
+                    if (viewFolders) {
+                        findViewById<EditText>(R.id.etSearch).setText("")
+                        switchView(false)
+                    }
                     adapter.startSelection(song.path)
                     syncSelection()
                 }
@@ -767,7 +925,7 @@ class MainActivity : AppCompatActivity() {
             tvNowTitle.text = gs(R.string.not_playing)
             tvNowInfo.text = ""
             seekBar.progress = 0
-            btnPlay.setIconResource(R.drawable.ic_play)
+            btnMiniPlay.setImageResource(R.drawable.ic_play)
             ivNowCover.setImageResource(R.drawable.ic_default_cover)
             MediaArtHolder.cover = null
             MediaArtHolder.lyrics = emptyList()
