@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: 预下载 VLC（官方源，runner 上最快）
+      - name: 预下载 VLC（官方源）
         shell: pwsh
         run: |
           $v = '3.0.24'
@@ -37,7 +37,17 @@ jobs:
           python -m pip install --disable-pip-version-check pyinstaller
       - name: 打包（build.ps1）
         shell: pwsh
-        run: cd desktop; powershell -ExecutionPolicy Bypass -File build.ps1 -NoInstall
+        run: |
+          cd desktop
+          powershell -ExecutionPolicy Bypass -File build.ps1 -NoInstall 2>&1 | Tee-Object -FilePath build_log.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: 上传构建日志（无论成败）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: desktop/build_log.txt
+          if-no-files-found: ignore
       - name: 打 zip
         shell: pwsh
         run: |
