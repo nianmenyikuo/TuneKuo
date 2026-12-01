@@ -39,6 +39,7 @@ jobs:
         shell: pwsh
         run: |
           cd desktop
+          $env:PYTHON = (Get-Command python).Source
           powershell -ExecutionPolicy Bypass -File build.ps1 -NoInstall 2>&1 | Tee-Object -FilePath build_log.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: 上传构建日志（无论成败）

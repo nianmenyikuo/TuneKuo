@@ -1,4 +1,4 @@
-﻿# 打包 TuneKuo for Windows -> dist\TuneKuo\
+# 打包 TuneKuo for Windows -> dist\TuneKuo\
 param(
   [switch]$NoVlc,
   [switch]$NoInstall
@@ -22,7 +22,11 @@ function Find-Python {
   throw "没有找到可用的 Python 3.10+。"
 }
 
-$python = Find-Python
+if ($env:PYTHON) {
+  $python = $env:PYTHON
+} else {
+  $python = Find-Python
+}
 Write-Host "Python : $python" -ForegroundColor Cyan
 
 if (-not $NoInstall) {
