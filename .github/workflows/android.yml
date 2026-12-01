@@ -56,11 +56,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "$TK_KEYSTORE_B64" | base64 -d > tunekuo-release.jks
-          printf 'storeFile=%s/tunekuo-release.jks
-storePassword=%s
-keyAlias=tunekuo
-keyPassword=%s
-' "$PWD" "$TK_STORE_PASSWORD" "$TK_KEY_PASSWORD" > keystore.properties
+          printf 'storeFile=%s/tunekuo-release.jks\nstorePassword=%s\nkeyAlias=tunekuo\nkeyPassword=%s\n' "$PWD" "$TK_STORE_PASSWORD" "$TK_KEY_PASSWORD" > keystore.properties
           ./gradlew assembleRelease --no-daemon --console=plain
           apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
           v=$(cat VERSION)
