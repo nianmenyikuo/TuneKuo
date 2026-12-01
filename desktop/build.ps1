@@ -1,4 +1,4 @@
-# 打包 TuneKuo for Windows -> dist\TuneKuo\
+﻿# 打包 TuneKuo for Windows -> dist\TuneKuo\
 param(
   [switch]$NoVlc,
   [switch]$NoInstall
