@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   selfcheck:
@@ -50,6 +50,15 @@ jobs:
           name: TuneKuo-deb
           path: dist-linux/*.deb
 
+      - name: 发布到 Release（tag 触发时）
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" --title "TuneKuo ${GITHUB_REF_NAME} 喵～" --notes-file .github/release-notes.md || true
+          gh release upload "${GITHUB_REF_NAME}" dist-linux/*.deb --clobber || true
+
   appimage:
     name: AppImage
     runs-on: ubuntu-22.04
@@ -85,3 +94,12 @@ jobs:
         with:
           name: TuneKuo-AppImage
           path: dist-linux/*.AppImage
+
+      - name: 发布到 Release（tag 触发时）
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" --title "TuneKuo ${GITHUB_REF_NAME} 喵～" --notes-file .github/release-notes.md || true
+          gh release upload "${GITHUB_REF_NAME}" dist-linux/*.AppImage --clobber || true
