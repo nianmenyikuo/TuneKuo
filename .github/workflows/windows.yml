@@ -91,7 +91,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -la desktop/dist-installer 2>/dev/null || true
-          gh release create "${GITHUB_REF_NAME}" --title "TuneKuo ${GITHUB_REF_NAME} 喵～" --notes-file .github/release-notes.md || true
+          gh release create "${GITHUB_REF_NAME}" --title "v${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md || true
           files=""
           for f in TuneKuo-*-win64.zip desktop/dist-installer/*.exe; do
             [ -e "$f" ] && files="$files $f"
@@ -104,5 +104,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" --title "TuneKuo ${GITHUB_REF_NAME} 喵～" --notes-file .github/release-notes.md || true
+          gh release create "${GITHUB_REF_NAME}" --title "v${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md || true
           gh release upload "${GITHUB_REF_NAME}" desktop/build_log.txt --clobber

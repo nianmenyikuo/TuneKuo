@@ -63,6 +63,6 @@ keyPassword=%s
           apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
           v=$(cat VERSION)
           cp "$apk" "TuneKuo-$v.apk"
-          gh release create "${GITHUB_REF_NAME}" --title "TuneKuo ${GITHUB_REF_NAME#v} 喵～" --notes-file .github/release-notes.md || true
+          gh release create "${GITHUB_REF_NAME}" --title "v${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md || true
           gh release upload "${GITHUB_REF_NAME}" "TuneKuo-$v.apk" --clobber
           echo "正式 APK 已发布"
