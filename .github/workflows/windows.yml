@@ -31,6 +31,17 @@ jobs:
           Copy-Item "$inner/*" desktop/vendor/vlc64 -Recurse -Force
           if (!(Test-Path "desktop/vendor/vlc64/libvlc.dll")) { throw "VLC 解压后没有 libvlc.dll" }
           Write-Host "VLC 就绪"
+      - name: 给 build.ps1 补 UTF-8 BOM
+        shell: pwsh
+        run: |
+          $p = "desktop/build.ps1"
+          $bytes = [System.IO.File]::ReadAllBytes($p)
+          if ($bytes[0] -ne 0xEF) {
+            [System.IO.File]::WriteAllBytes($p, [byte[]](0xEF,0xBB,0xBF) + $bytes)
+            Write-Host "BOM added"
+          } else {
+            Write-Host "BOM already present"
+          }
       - name: 装依赖
         run: |
           python -m pip install --disable-pip-version-check -r desktop/requirements.txt
