@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -44,3 +44,25 @@ jobs:
         with:
           name: TuneKuo-apk-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: 正式签名并发布（需配置 Secrets）
+        if: startsWith(github.ref, 'refs/tags/') && env.TK_KEYSTORE_B64 != ''
+        env:
+          TK_KEYSTORE_B64: ${{ secrets.TK_KEYSTORE_B64 }}
+          TK_STORE_PASSWORD: ${{ secrets.TK_STORE_PASSWORD }}
+          TK_KEY_PASSWORD: ${{ secrets.TK_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$TK_KEYSTORE_B64" | base64 -d > tunekuo-release.jks
+          printf 'storeFile=%s/tunekuo-release.jks
+storePassword=%s
+keyAlias=tunekuo
+keyPassword=%s
+' "$PWD" "$TK_STORE_PASSWORD" "$TK_KEY_PASSWORD" > keystore.properties
+          ./gradlew assembleRelease --no-daemon --console=plain
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          v=$(cat VERSION)
+          cp "$apk" "TuneKuo-$v.apk"
+          gh release create "${GITHUB_REF_NAME}" --title "TuneKuo ${GITHUB_REF_NAME#v} 喵～" --notes-file .github/release-notes.md || true
+          gh release upload "${GITHUB_REF_NAME}" "TuneKuo-$v.apk" --clobber
+          echo "正式 APK 已发布"

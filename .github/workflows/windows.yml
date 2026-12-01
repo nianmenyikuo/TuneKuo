@@ -67,13 +67,17 @@ jobs:
           Compress-Archive -Path desktop/dist/TuneKuo/* -DestinationPath "TuneKuo-$v-win64.zip" -Force
           Write-Host "TuneKuo-$v-win64.zip"
       - name: Inno Setup 安装程序
-        continue-on-error: true
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
-          python desktop/scripts/make_installer.py
-      - run: ls desktop/dist-installer
-        continue-on-error: true
+          python desktop/scripts/make_installer.py 2>&1 | Tee-Object -FilePath desktop/installer_log.txt
+      - name: 上传安装程序日志（无论成败）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-log
+          path: desktop/installer_log.txt
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: TuneKuo-windows
